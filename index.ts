@@ -34,7 +34,7 @@ export default class CaptchaAdapterReCaptcha implements CaptchaAdapter {
     return `
       window.renderCaptchaWidgetReCaptcha = function(containerId, siteKey, onSuccess) {
         grecaptcha.render('recaptcha-container', {
-          'sitekey' : '6LdI09UrAAAAAAKUsWJRh7k5Bca4RUw_OOeX2q-Z',
+          'sitekey' : siteKey,
           'callback' : function(token) {
             if (typeof onSuccess === 'function') {
               onSuccess(token);
