@@ -63,7 +63,7 @@ export default class CaptchaAdapterReCaptcha implements CaptchaAdapter {
         const result = await response.json();
         return result;
     } catch (error) {
-        console.error('Turnstile validation error:', error);
+        console.error('reCAPTCHA validation error:', error);
         return { success: false, 'error-codes': ['internal-error'] };
     }
   }
