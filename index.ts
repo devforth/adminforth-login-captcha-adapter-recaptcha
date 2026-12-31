@@ -32,15 +32,33 @@ export default class CaptchaAdapterReCaptcha implements CaptchaAdapter {
 
   getRenderWidgetCode(): string {
     return `
-      window.renderCaptchaWidgetReCaptcha = function(containerId, siteKey, onSuccess) {
-        grecaptcha.render('recaptcha-container', {
-          'sitekey' : siteKey,
-          'callback' : function(token) {
-            if (typeof onSuccess === 'function') {
-              onSuccess(token);
-            }
-          },
-        });
+      window.renderCaptchaWidgetReCaptcha = function(containerId, siteKey, onSuccess, onExpired) {
+        const container = document.getElementById(containerId);
+        function render() {
+          // the login page replaced or closed the container while the script was loading
+          if (!container.isConnected) {
+            return;
+          }
+          // api.js defines grecaptcha first and loads render() with a second script
+          if (!window.grecaptcha || !window.grecaptcha.render) {
+            setTimeout(render, 100);
+            return;
+          }
+          window.grecaptcha.render(container, {
+            'sitekey' : siteKey,
+            'callback' : function(token) {
+              if (typeof onSuccess === 'function') {
+                onSuccess(token);
+              }
+            },
+            'expired-callback' : function() {
+              if (typeof onExpired === 'function') {
+                onExpired();
+              }
+            },
+          });
+        }
+        render();
       };
     `;
   }
